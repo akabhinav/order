@@ -1,0 +1,33 @@
+# Production Configuration
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://prod-db:5432/hyperorder}
+    username: ${DATABASE_USERNAME:hyperorder}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 500
+      minimum-idle: 200
+
+  data:
+    redis:
+      host: ${REDIS_HOST:redis-prod}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Never auto-update schema in production
+    show-sql: false
+
+logging:
+  level:
+    root: WARN
+    com.hyperorder: INFO
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+
+hyperorder:
+  payment:
+    gateway:
+      url: ${PAYMENT_GATEWAY_URL}
+      api-key: ${PAYMENT_GATEWAY_API_KEY}

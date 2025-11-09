@@ -1,0 +1,161 @@
+spring:
+  application:
+    name: hyperorder-system
+
+  # PostgreSQL Database Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hyperorder
+    username: hyperorder
+    password: hyperorder123
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP Connection Pool Configuration
+    hikari:
+      # Pool sizing for high throughput
+      maximum-pool-size: 500
+      minimum-idle: 100
+      connection-timeout: 10000  # 10 seconds
+      idle-timeout: 300000  # 5 minutes
+      max-lifetime: 1800000  # 30 minutes
+      leak-detection-threshold: 60000  # 60 seconds
+      validation-timeout: 5000
+      initialization-fail-timeout: 0
+
+      # Performance tuning
+      auto-commit: true
+      connection-test-query: SELECT 1
+
+      # Pool name
+      pool-name: HyperOrderHikariPool
+
+  # JPA/Hibernate Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update  # Use 'validate' in production with Flyway/Liquibase
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: false
+        jdbc:
+          batch_size: 20
+          fetch_size: 50
+        order_inserts: true
+        order_updates: true
+        generate_statistics: false
+        # Connection release mode
+        connection:
+          provider_disables_autocommit: false
+
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 200
+          max-idle: 50
+          min-idle: 10
+          max-wait: 2000ms
+
+  # Cache Configuration
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000  # 1 hour in milliseconds
+
+  # Jackson Configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+
+# Server Configuration (Tomcat with Virtual Threads)
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 1000  # Platform threads for Tomcat
+      min-spare: 100
+    max-connections: 20000
+    accept-count: 500
+    connection-timeout: 20000
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+# Management & Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        order.create.duration: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.hyperorder: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/hyperorder.log
+    max-size: 100MB
+    max-history: 30
+
+# Application-specific Configuration
+hyperorder:
+  # Order Configuration
+  order:
+    max-items-per-order: 50
+    max-quantity-per-item: 100
+    min-order-value: 1.00
+    reservation-ttl-minutes: 10
+
+  # Rate Limiting
+  rate-limit:
+    per-user: 100  # requests per minute
+    per-ip: 1000
+    per-api-key: 10000
+    burst-multiplier: 2
+
+  # Payment Configuration
+  payment:
+    gateway:
+      url: https://payment-gateway.example.com
+      api-key: ${PAYMENT_GATEWAY_API_KEY:mock-key}
+      timeout: 30000  # 30 seconds
+
+  # Retry Configuration
+  retry:
+    max-attempts: 3
+    backoff-delay: 100  # milliseconds
+    backoff-multiplier: 2
+
+  # Feature Flags
+  features:
+    fraud-detection: true
+    inventory-auto-release: true
+    async-event-publishing: true
